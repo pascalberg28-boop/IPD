@@ -29,7 +29,7 @@ from Rhino import RhinoApp
 ROOT = Path(__file__).parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from cline_overlay import Overlay, SETTINGS, IPD
+from cline_overlay import Overlay, SETTINGS, IPD, SESSION, TITLE, CODE, PROFILE
 from ipd_singleton import reserve, release
 import shutil
 WATCH_DIR = IPD / 'core/loadmode-watcher'
@@ -67,6 +67,31 @@ def _start_loadmode_watch():
                      creationflags=subprocess.CREATE_NO_WINDOW)
     domain.SetData(WATCH_KEY, pid)
     RhinoApp.WriteLine("Cline Window: IronPython exit watcher started for Rhino PID " + str(pid))
+
+
+def _close_on_exit(sender, args):
+    from ipd_exit import close_window
+    listener = System.AppDomain.CurrentDomain.GetData(TIMER_KEY)
+    if listener is not None:
+        listener.timer.Stop()
+        close_window(PROFILE, SESSION, TITLE, CODE, timeout=1, startup=0)
+
+
+def _watch_overlay_exit():
+    try:
+        if not WATCH_PYTHON.is_file():
+            raise FileNotFoundError(str(WATCH_PYTHON))
+        from rhino_loadmode_watch import creation_time, kernel32
+        created = creation_time(kernel32.GetCurrentProcess())
+        env = os.environ.copy()
+        env.pop('PYTHONHOME', None)
+        env.pop('PYTHONPATH', None)
+        subprocess.Popen([str(WATCH_PYTHON), str(ROOT / 'ipd_exit.py'), str(os.getpid()),
+                          str(created), SESSION, TITLE, str(CODE)], cwd=str(ROOT), env=env,
+                         creationflags=subprocess.CREATE_NO_WINDOW)
+    except Exception as error:
+        RhinoApp.Closing += _close_on_exit
+        RhinoApp.WriteLine('IPD: Rhino Closing fallback: ' + str(error))
 
 
 def _get_property(obj, name):
@@ -234,6 +259,8 @@ def _start_overlay():
         _domain.SetData(TIMER_KEY, listener)
         listener.tick(None, None)
         listener.timer.Start()
+        if previous is None:
+            _watch_overlay_exit()
     except Exception:
         if previous is None:
             _domain.SetData(TIMER_KEY, None)

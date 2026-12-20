@@ -57,7 +57,7 @@ def restore():
             raise RuntimeError("Could not verify IronPython LoadMode=1")
 
 
-def watch(pid, expected_creation):
+def wait_for_rhino(pid, expected_creation):
     handle = kernel32.OpenProcess(SYNCHRONIZE | QUERY_LIMITED_INFORMATION, False, pid)
     if not handle:
         raise ctypes.WinError(ctypes.get_last_error())
@@ -74,7 +74,6 @@ def watch(pid, expected_creation):
             raise ctypes.WinError(ctypes.get_last_error())
     finally:
         kernel32.CloseHandle(handle)
-    restore()
 
 
 def main():
@@ -83,7 +82,8 @@ def main():
     parser.add_argument("creation_time", type=int)
     args = parser.parse_args()
     try:
-        watch(args.pid, args.creation_time)
+        wait_for_rhino(args.pid, args.creation_time)
+        restore()
         message = "IronPython LoadMode=1 restored after Rhino PID " + str(args.pid)
     except Exception as exc:
         message = "FAILED for Rhino PID {}: {}: {}".format(args.pid, type(exc).__name__, exc)
