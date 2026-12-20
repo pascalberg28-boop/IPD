@@ -4,6 +4,10 @@
   "platform": "Windows x64",
   "rhino": 8,
   "grasshopper": 1,
+  "toolbar": {"file": "core/toolbar/Cline Window.rui", "tabs": ["Cline Window", "Cline Commands"], "commands": ["ClineStart", "CLDStart"]},
+  "optionalExternal": {
+    "CLD": {"scripts": "integrations/cld", "source": "https://github.com/MarvinFS/CLD/releases", "bundled": false, "installByDefault": false}
+  },
   "external": [
     "VS Code",
     "Cline",
