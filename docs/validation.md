@@ -1,5 +1,13 @@
 # Local pilot validation
 
+## Toolbar migration
+
+The rebuilt library has ID `01d86cf4-24a2-43b5-960f-446e4ed144e8`. Before updating an existing installation, back up toolbar settings and customizations. If Rhino starts normally, close only the previous IPD library (`d903cadf-20e5-4ebb-aa64-537e96630fd7`) in Rhino's toolbar settings before replacing its file. Do not load both versions together or copy old overrides into the new library. If startup hangs, stop the update and diagnose in a separate Rhino scheme; do not reset the entire profile.
+
+After updating, open `core/toolbar/Cline Window.rui` from the checkout, show **Cline Window** and **Cline Commands**, and restore their docking positions. Verify both buttons and restart Rhino to check that the layout reopens. The Python test checks file structure, not startup or window placement.
+
+## Validation checklist
+
 1. From the checkout root, run these checks in PowerShell with Windows Python 3.12. The Python tests are isolated; they do not prove live Rhino behavior. The final command checks installed junctions without changing them. For execution policy restrictions see [skill links](skill-links.md).
 
    ```powershell

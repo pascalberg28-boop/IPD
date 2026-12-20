@@ -1,4 +1,5 @@
 """Validate the portable toolbar and mock all Rhino, browser and CLD calls."""
+import base64
 import json
 import os
 import sys
@@ -16,15 +17,29 @@ for path in folder.glob('*.py'):
     compile(path.read_bytes(), str(path), 'exec')
 toolbar = manifest['toolbar']
 rui = ET.parse(root / toolbar['file'])
-bars = {b.findtext('text/locale_1033'): b for b in rui.findall('tool_bars/tool_bar')}
-assert list(bars) == toolbar['tabs']
-buttons = bars['Cline Commands'].findall('tool_bar_items/tool_bar_item/left_macro')
-assert len(buttons) == 2
+bars = rui.findall('tool_bars/tool_bar')
+assert [b.findtext('text/locale_1033') for b in bars] == toolbar['tabs']
+assert not bars[0].findall('tool_bar_item')
+# Check the disk format emitted by Rhino 8, not the per-profile XML overrides.
+buttons = bars[1].findall('tool_bar_item')
+assert len(buttons) == len(toolbar['commands']) == 2
+assert len(rui.findall('macros/macro_item')) == len(rui.findall('icons/icon')) == 2
+ids = [e.get('guid') for e in rui.iter() if 'guid' in e.attrib]
+assert all(ids) and len(ids) == len(set(ids))
+images = set()
 for button, command in zip(buttons, toolbar['commands']):
-    macro = rui.find("macros/macro[@guid='%s']" % button.get('guid'))
-    assert macro.findtext('script') == command
-    icon = rui.find("icons/icon[@guid='%s']" % macro.get('bitmap_guid'))
-    assert ET.fromstring(icon.findtext('light_svg')).tag.endswith('svg')
+    macro = rui.find("macros/macro_item[@guid='%s']" % button.findtext('left_macro_id'))
+    assert macro is not None and macro.findtext('script') == command
+    icon = rui.find("icons/icon[@guid='%s']" % macro.get('bitmap_id'))
+    assert icon is not None
+    image = icon.find('light/{http://www.w3.org/2000/svg}svg/{http://www.w3.org/2000/svg}image')
+    assert image is not None
+    prefix, data = image.get('href', '').split(',', 1)
+    assert prefix == 'data:image/png;base64'
+    png = base64.b64decode(data, validate=True)
+    assert png.startswith(b'\x89PNG\r\n\x1a\n')
+    images.add(png)
+assert len(images) == 2
 assert not any({'file_guid', 'control_source', 'source_tool_bar_guid'} & set(e.attrib) for e in rui.iter())
 print('PASS: standalone toolbar, two local macros and icons')
 
