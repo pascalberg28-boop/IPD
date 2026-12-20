@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<RhinoUI major_ver="5" minor_ver="0" guid="d903cadf-20e5-4ebb-aa64-537e96630fd7">
+  <tool_bar_groups />
+  <tool_bars><tool_bar guid="a932088c-67f0-4ed5-b6fa-f9a3fc4132b5" bitmap_guid="5a78e2de-c0f2-4938-9fb8-47691dea99d8" item_display_style="Bitmap" LastTornOffSize="468,709">
+      <text>
+        <locale_1033>Cline Window</locale_1033>
+      </text>
+      <tool_bar_items />
+    </tool_bar>
+  </tool_bars>
+  <macros />
+  <bitmaps>
+    <small_bitmap item_width="0" item_height="0" />
+    <normal_bitmap item_width="0" item_height="0" />
+    <large_bitmap item_width="0" item_height="0" />
+  </bitmaps>
+<icons>
+    <icon guid="5a78e2de-c0f2-4938-9fb8-47691dea99d8">
+      <svg_name>ef2bb811-0c6f-470d-a928-91e80cd29747.svg</svg_name>
+      <light_svg>&lt;svg width="48" height="48" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0pt 0pt 48pt 48pt" fill-dark="#FFF" stroke-dark="none"&gt;
+  &lt;image fill="none" fill-dark="none" stroke-dark="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAASuSURBVGhD7ZjPa1xVFMc/702SzoSkmhaki7pRK/h/uHAZ2oXFTSqCULHg3p3gxrU7F/4ARS2C0P9FsaGlVm2LqLE2ODGZecfN96Qnd+57b95kBg30C4fLe/fcc8+558f9UZgZJxll+uOk4YkBLShEC8MiDSgBEy1snkUJLoAK6IuqRXliEQb4ym8C34s2F+WJYs5l1Fe5D9wGzun7AfAcsKfvuU069xWRckshjCrgaeCs+uYaSrMa4NWljg6Afcn3kEp5ctQZsxjQC9UlpSq0UaECGKvP2xz1wpip0NWAnhQ4BayHKuM0ULuaWdHYl45bl8xxVyO6JPGyQuMS8IEUGqdMQqEEdmVMiVzH3wOGwLvAl8qhUcqUhZlNQ8tqL5rZ2KZHFWhabCVzNtLEjwxF5UdSZiSaF1yeL44bsZTR5wi1hZDH/EXg60xF8bp+XPTVVmpL4ArwadAhiyYD6pT3avEO8I3++8Rd4WNfAT5K5JTAZeCrRiNSl4gKUd/M7smtByGW386MOS5tSbaHqGnuQdAnHVNrQKkBZ8xsJ4n7a+JZFt88yPPsipnth1wbmtl56dLL6JkNoRgSZ4GbwBl976g8jkI4Rf5pwinH7zlVAXeBZ9U/BF4CfsyMPfwR4UIG2lj+yvCsByHOP+2xuYm/ymyAJfBQuqzm5EflPEnjMfg14FHgIVm9lL/p2DwNf+q9XenwnSjlP8wBT5KBmd1XApmZ7ZnZo/D9h5lthDEp//2apKuTH/lR0fhJfZXmj5vghPy4UpYcg/3Ms6a+FF5OEX/Vcmxu409hmt8Pgil/QcbV++EYXNQIbkOqeBva+D1kPASPIDXAq0H8roOvDGGCP4Hfa4xv469Doz6pAV1QqsxdBe6IrgJ/Zwxwl9fxz6yH7wM+4SlgW3XYS5b3FdoHnlfrq2Eqia7gcmb1HYWO5APx7GXkbAPnNX8MG5f/IvCz+qrU8hVRFROlAR6fexKOFBzV0IF4hhqTjesERUh6z83HncEDaAXia8I/mnRN36kHopEDnSDXNC413j28C3wSDHYZqQdMBWUlyHqg+R+PDbW6VLtpZnfM7LYOWHdDHU73AR9Xmtn1wNeG62FclBX3ATOz38zsLTO7JZ02E10nzkK+EoPgtl9Vf9HKX0gqhwGnxUfInRw85ACe0VElylkFfpAHkCfPacV7uQKR5oBPMNTg08n2bgoBH+f8u8ANhYhf3nPkZ6wbQY4rU0rBuKIV8JR08Wp1dMUTDziccQO4JSGe2G8CH6vajBKvvQ68oH+pF3yibY0fhrFL4cHgc8kupfiFUHUmLzUhByL5WaNvZr8oHuOFxu+s8yS/c8e57pnZauZsdUh1HiBc417VU0cMpRJ4A/g2rEzR4U3HH7d6kvsy8EXwvPdtAZ81XSmbDCAM3FLpcyM8B3YC73GwodbDtAdcAz5sUh7qQyiSP234nXWcPIHMAy7TQ8jv3K3PKhM/asjvrG7EIuHKT/Ww1RZCEf7cdxl4X5UpV226wmP+IfCe3oKmflrsYgAhHlcaLjqzoNC+4HeRWDAa0dUAWpPqeOgsexYDmEPY1KGzMrMa8L9BehY6cXhiwH+NE2/Av3MRGHRodQlrAAAAAElFTkSuQmCC" width="48" height="48" /&gt;
+&lt;/svg&gt;</light_svg>
+    </icon>
+  </icons>
+</RhinoUI>

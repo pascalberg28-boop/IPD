@@ -1,0 +1,19 @@
+/local/
+/00 BACKUPS/
+**/__pycache__/
+*.pyc
+*.log
+*.gh
+*.ghx
+*.3dm
+*.bak
+*.yak
+*.exe
+*.rhp
+*.vsix
+.env*
+*.pid
+*.status
+*.vscdb*
+**/secrets.json
+**/cline_mcp_settings.json

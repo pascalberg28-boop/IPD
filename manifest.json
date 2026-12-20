@@ -1,0 +1,20 @@
+{
+  "id": "ipd",
+  "version": "0.1.0-dev",
+  "platform": "Windows x64",
+  "rhino": 8,
+  "grasshopper": 1,
+  "external": [
+    "VS Code",
+    "Cline",
+    "Rhino MCP Platform"
+  ],
+  "skills": [
+    "gh-work",
+    "gh-induction",
+    "gh-clean",
+    "ipd-install",
+    "ipd-update"
+  ],
+  "backupDirectory": "00 BACKUPS"
+}
