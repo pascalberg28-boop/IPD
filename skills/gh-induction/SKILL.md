@@ -5,6 +5,8 @@ description: Perform Inductive Parametric Design by analyzing explicit reference
 
 # Inductive Parametric Design
 
+IPD skill: gh-induction. This method is independent of Rhino and can also be used on its own.
+
 ## 1. Objective
 
 Reconstruct a generalized parametric system from explicit

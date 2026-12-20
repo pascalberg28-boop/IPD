@@ -20,5 +20,6 @@
     "ipd-install",
     "ipd-update"
   ],
+  "globalSkillLinks": ["gh-induction", "gh-work", "gh-clean"],
   "backupDirectory": "00 BACKUPS"
 }

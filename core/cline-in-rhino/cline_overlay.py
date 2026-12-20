@@ -171,12 +171,11 @@ class Overlay:
             root=str(IPD), backup=str(IPD / '00 BACKUPS')), indent=2), encoding='utf-8')
         skill_dir = WORKSPACE / '.cline' / 'skills'
         skill_dir.mkdir(parents=True, exist_ok=True)
-        for source in (IPD / 'skills').glob('*/SKILL.md'):
-            dest = skill_dir / source.parent.name
+        for name in ('ipd-install', 'ipd-update'):
+            source = IPD / 'skills' / name / 'SKILL.md'
+            dest = skill_dir / name
             dest.mkdir(exist_ok=True)
-            text = source.read_text(encoding='utf-8').replace('<IPD_ROOT>', str(IPD))
-            text = text.replace('Resolve this SKILL.md to its physical path (follow directory junctions); IPD_ROOT is the ancestor containing manifest.json and skills/.', 'Read IPD_ROOT from the root field in ipd-session.json in the current workspace.')
-            (dest / 'SKILL.md').write_text(text, encoding='utf-8')
+            shutil.copyfile(source, dest / 'SKILL.md')
         settings = PROFILE / "User" / "settings.json"
         settings.parent.mkdir(exist_ok=True)
         if not settings.exists():

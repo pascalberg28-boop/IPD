@@ -31,11 +31,19 @@ with tempfile.TemporaryDirectory() as tmp:
             ws = ns['WORKSPACE']
             session = json.loads((ws/'ipd-session.json').read_text(encoding='utf-8'))
             assert session['rhinoPid'] == pid and Path(session['root']) == root
-            for name in json.loads((root/'manifest.json').read_text())['skills']:
-                text = (ws/'.cline/skills'/name/'SKILL.md').read_text(encoding='utf-8')
+            manifest = json.loads((root/'manifest.json').read_text())
+            assert set(manifest['globalSkillLinks']) == {'gh-work','gh-induction','gh-clean'}
+            for name in manifest['skills']:
+                dest = ws/'.cline/skills'/name/'SKILL.md'
+                source_file = root/'skills'/name/'SKILL.md'
+                if name in manifest['globalSkillLinks']:
+                    assert not dest.parent.exists()
+                else:
+                    assert dest.read_bytes() == source_file.read_bytes()
+                text = source_file.read_text(encoding='utf-8')
                 assert 'name: ' + name in text and 'GH_CLINE' not in text
                 if name in ('gh-work','gh-clean'):
-                    assert str(root) + '/00 BACKUPS' in text and '<IPD_ROOT>' not in text
+                    assert '<IPD_ROOT>/00 BACKUPS' in text and 'physical path' in text
     assert paths[0] == paths[1]
 print('PASS: two simulated sessions, settings, persistent profile, workspace skills, GH backup targets')
 
