@@ -36,5 +36,23 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert 'name: ' + name in text and 'GH_CLINE' not in text
                 if name in ('gh-work','gh-clean'):
                     assert str(root) + '/00 BACKUPS' in text and '<IPD_ROOT>' not in text
-    assert paths[0] != paths[1]
-print('PASS: two simulated sessions, settings, profile isolation, workspace skills, GH backup targets')
+    assert paths[0] == paths[1]
+print('PASS: two simulated sessions, settings, persistent profile, workspace skills, GH backup targets')
+
+import subprocess, uuid
+sys.path.insert(0,str(source.parent))
+from ipd_singleton import reserve, release
+name = 'Local\\IPD.test.' + uuid.uuid4().hex
+child = 'import sys;sys.path.insert(0,sys.argv[1]);from ipd_singleton import reserve;print(bool(reserve(sys.argv[2])),flush=True);sys.stdin.readline()'
+args = [sys.executable,'-B','-c',child,str(source.parent),name]
+with subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as proc:
+    try:
+        assert proc.stdout.readline().strip() == 'True'
+        assert reserve(name) is None
+    finally:
+        proc.kill()
+        proc.wait(timeout=5)
+handle = reserve(name)
+assert handle
+release(handle)
+print('PASS: second process blocked, lock released after process termination')

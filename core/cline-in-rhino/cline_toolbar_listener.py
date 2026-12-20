@@ -30,6 +30,7 @@ ROOT = Path(__file__).parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from cline_overlay import Overlay, SETTINGS, IPD
+from ipd_singleton import reserve, release
 import shutil
 WATCH_DIR = IPD / 'core/loadmode-watcher'
 if str(WATCH_DIR) not in sys.path:
@@ -213,11 +214,32 @@ if SETTINGS.get('loadModeWatcher'):
         _start_loadmode_watch()
     except Exception as error:
         RhinoApp.WriteLine('IPD: optional watcher unavailable: ' + str(error))
-_previous = _domain.GetData(TIMER_KEY)
-if _previous is not None:
-    _previous.stop()
-_listener = Listener()
-_domain.SetData(TIMER_KEY, _listener)
-_listener.tick(None, None)
-_listener.timer.Start()
-RhinoApp.WriteLine("Cline Window live overlay running (100 ms; no log).")
+
+# The watcher belongs to each Rhino process; only the overlay is exclusive.
+def _start_overlay():
+    previous = _domain.GetData(TIMER_KEY)
+    if previous is None:
+        handle = reserve()
+        if handle is None:
+            RhinoApp.WriteLine('IPD: Cline ist bereits in einer anderen Rhino-Instanz aktiv. Nach deren Ende: ClineStart.')
+            return
+    else:
+        handle = previous.reservation
+    try:
+        listener = Listener()
+        listener.reservation = handle
+        listener.overlay.launch()
+        if previous is not None:
+            previous.stop()
+        _domain.SetData(TIMER_KEY, listener)
+        listener.tick(None, None)
+        listener.timer.Start()
+    except Exception:
+        if previous is None:
+            _domain.SetData(TIMER_KEY, None)
+            release(handle)
+        raise
+    RhinoApp.WriteLine('IPD: Cline Window aktiv (100 ms).')
+
+
+_start_overlay()

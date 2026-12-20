@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import uuid
 
 from Rhino import RhinoApp
 
@@ -21,8 +22,9 @@ if custom.exists():
     SETTINGS.update(json.loads(custom.read_text(encoding='utf-8-sig')))
 proc = System.Diagnostics.Process.GetCurrentProcess()
 SESSION = '{}-{}'.format(os.getpid(), proc.StartTime.ToUniversalTime().Ticks)
-TITLE = 'IPD Rhino ' + SESSION
-PROFILE = LOCAL / 'vscode-profiles' / SESSION
+PROFILE = LOCAL / 'vscode-profile'
+TITLE_FILE = PROFILE / 'window-id.txt'
+TITLE = 'IPD Rhino - ' + (uuid.UUID(TITLE_FILE.read_text().strip()).hex if TITLE_FILE.exists() else uuid.uuid4().hex)
 WORKSPACE = PROFILE / 'workspace'
 IDENTITY = PROFILE / 'window.json'
 CODE = next((Path(x) for x in (SETTINGS.get('codePath'),
@@ -132,38 +134,37 @@ class Overlay:
                 if (u.IsWindow(hwnd) and _window_pid(hwnd) == pid
                         and _process_is_ours(pid) and TITLE in _title(hwnd)):
                     self.pid, self.hwnd = pid, hwnd
-                    self.launched = True
+                    self.launched = False  # Refresh session metadata before reusing this window.
             except (ValueError, KeyError, OSError):
                 pass
 
     def _find_window(self):
-        if self.pid is None:
-            return None
         if self.hwnd and u.IsWindow(self.hwnd) and _window_pid(self.hwnd) == self.pid and TITLE in _title(self.hwnd):
             return self.hwnd
         candidates = []
 
         def visit(hwnd, _):
-            if (_window_pid(hwnd) == self.pid and u.GetWindowTextLengthW(hwnd)
-                    and TITLE in _title(hwnd)):
+            if (u.GetWindowTextLengthW(hwnd) and TITLE in _title(hwnd)
+                    and _process_is_ours(_window_pid(hwnd))):
                 candidates.append(int(hwnd))
             return True
 
         callback = CB(visit)
         u.EnumWindows(callback, 0)
-        if candidates:
+        if len(candidates) == 1:
             self.hwnd = candidates[0]
+            self.pid = _window_pid(self.hwnd)
             IDENTITY.write_text(json.dumps({"pid": self.pid, "hwnd": self.hwnd}), encoding="utf-8")
         else:
             self.hwnd = None
         return self.hwnd
 
     def launch(self):
-        if self.launched and (self.pid is not None and _process_is_ours(self.pid)):
-            return
         if not CODE:
             raise FileNotFoundError("VS Code executable not found: " + str(CODE))
         PROFILE.mkdir(parents=True, exist_ok=True)
+        if not TITLE_FILE.exists():
+            TITLE_FILE.write_text(TITLE.split()[-1], encoding='ascii')
         WORKSPACE.mkdir(exist_ok=True)
         session_file = WORKSPACE / 'ipd-session.json'
         session_file.write_text(json.dumps(dict(rhinoPid=os.getpid(), session=SESSION,
@@ -190,7 +191,10 @@ class Overlay:
                 "workbench.layoutControl.enabled": False,
             })
             settings.write_text(json.dumps(base, indent=2), encoding="utf-8")
-        args = [str(CODE), "--new-window", "--user-data-dir", str(PROFILE)]
+        if self._find_window():
+            self.launched = True
+            return
+        args = [str(CODE), "--reuse-window", "--user-data-dir", str(PROFILE)]
         if EXTENSIONS.is_dir():
             args.extend(("--extensions-dir", str(EXTENSIONS)))
         args.append(str(WORKSPACE))
